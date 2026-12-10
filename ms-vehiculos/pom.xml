@@ -86,6 +86,12 @@
             <version>${springdoc-openapi.version}</version>
         </dependency>
 
+        <!-- Monitoreo y comprobaciones de salud -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
