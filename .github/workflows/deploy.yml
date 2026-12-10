@@ -283,3 +283,66 @@ jobs:
           name: reportes-imagen-docker
           path: reportes-imagen/
           if-no-files-found: warn
+
+
+      # PRUEBAS DE ACEPTACION
+
+      - name: Ejecutar pruebas de aceptacion
+        shell: bash
+        timeout-minutes: 15
+        env:
+          VEHICULOS_IMAGE: ms-vehiculos:${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p reportes-aceptacion
+
+          # Credenciales temporales para MySQL de pruebas
+          export MYSQL_ROOT_PASSWORD="$(openssl rand -hex 24)"
+          export DB_PASSWORD="$(openssl rand -hex 24)"
+
+          echo "::add-mask::$MYSQL_ROOT_PASSWORD"
+          echo "::add-mask::$DB_PASSWORD"
+
+          # Guardar evidencias y limpiar recursos al finalizar
+          limpiar() {
+            RESULTADO=$?
+
+            set +e
+
+            docker compose -p vehiculos-ci ps -a \
+              > reportes-aceptacion/contenedores.txt 2>&1
+
+            docker compose -p vehiculos-ci logs --no-color \
+              > reportes-aceptacion/contenedores.log 2>&1
+
+            docker compose -p vehiculos-ci down \
+              -v --remove-orphans
+
+            exit "$RESULTADO"
+          }
+
+          trap limpiar EXIT
+
+          echo "Descargando imagen MySQL..."
+          docker compose -p vehiculos-ci pull mysql
+
+          echo "Iniciando entorno de pruebas..."
+          docker compose -p vehiculos-ci up \
+            -d --no-build --pull never
+
+          docker compose -p vehiculos-ci ps
+
+          echo "Ejecutando pruebas de aceptacion..."
+
+          bash scripts/acceptance-tests.sh \
+            http://localhost:9004 2>&1 |
+            tee reportes-aceptacion/resultados.txt
+
+      - name: Guardar reportes de aceptacion
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: reportes-aceptacion
+          path: reportes-aceptacion/
+          if-no-files-found: warn
