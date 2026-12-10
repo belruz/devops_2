@@ -1,5 +1,47 @@
+
+# Variables de entorno y credenciales
 .env
+.env.*
+!.env.example
+
+# Credenciales y configuraciones privadas de AWS
+.aws/
+aws-credentials.json
+credentials.json
+
+# Claves privadas y certificados sensibles
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Archivos generados por Maven
 target/
 **/target/
+
+# Archivos de registro
+*.log
+logs/
+
+# Visual Studio Code
 .vscode/
 
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Archivos temporales
+*.tmp
+*.bak
+*.swp

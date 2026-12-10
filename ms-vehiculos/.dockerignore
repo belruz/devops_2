@@ -1,0 +1,50 @@
+
+# Control de versiones
+.git
+.gitignore
+
+# Archivos de compilacion
+target/
+**/target/
+
+# Variables de entorno
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Credenciales
+.aws/
+**/.aws/
+credentials.json
+aws-credentials.json
+
+# Claves privadas
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+
+# Entornos de desarrollo
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Registros
+*.log
+**/*.log
+logs/
+
+# Documentacion
+README.md
+
+# Archivos temporales y del sistema
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+Desktop.ini
