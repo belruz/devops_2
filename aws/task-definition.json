@@ -1,0 +1,68 @@
+{
+  "containerDefinitions": [
+    {
+      "name": "ms-vehiculos",
+      "image": "docker.io/belruz/ms-vehiculos:0da1369e8a22bd15ee0f75ed2c7b391fc6d21503",
+      "cpu": 0,
+      "portMappings": [
+        {
+          "containerPort": 9004,
+          "hostPort": 9004,
+          "protocol": "tcp",
+          "name": "ms-vehiculos-9004",
+          "appProtocol": "http"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "DB_USERNAME",
+          "value": "vehiculos_user"
+        },
+        {
+          "name": "SERVER_PORT",
+          "value": "9004"
+        },
+        {
+          "name": "DB_URL",
+          "value": "jdbc:mysql://vehiculos-db.csnua2fsycln.us-east-1.rds.amazonaws.com:3306/vehiculos?sslMode=REQUIRED"
+        }
+      ],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "secrets": [
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:068919736631:secret:vehiculos/rds/password-YInWV7"
+        }
+      ],
+      "ulimits": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/ms-vehiculos",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        },
+        "secretOptions": []
+      },
+      "systemControls": []
+    }
+  ],
+  "family": "ms-vehiculos",
+  "executionRoleArn": "arn:aws:iam::068919736631:role/LabRole",
+  "networkMode": "awsvpc",
+  "volumes": [],
+  "placementConstraints": [],
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "512",
+  "memory": "1024",
+  "enableFaultInjection": false
+}

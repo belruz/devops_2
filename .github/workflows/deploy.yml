@@ -346,6 +346,7 @@ jobs:
           name: reportes-aceptacion
           path: reportes-aceptacion/
           if-no-files-found: warn
+
       # PUBLICACION EN DOCKER HUB
       - name: Autenticarse en Docker Hub
         if: ${{ success() && github.ref == 'refs/heads/main' }}
@@ -389,3 +390,157 @@ jobs:
             echo "- Version: $GITHUB_SHA"
             echo "- Etiqueta adicional: latest"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # JOB 5: DESPLIEGUE AUTOMATICO EN AMAZON ECS
+  desplegar_ecs:
+    name: Despliegue en Amazon ECS
+    needs: docker
+    if: ${{ success() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    environment:
+      name: production
+
+    concurrency:
+      group: ecs-vehiculos-production
+      cancel-in-progress: false
+
+    permissions:
+      contents: read
+
+    env:
+      AWS_REGION: us-east-1
+      ECS_CLUSTER: doy0101-vehiculos
+      ECS_SERVICE: ms-vehiculos-service
+      ECS_TASK_DEFINITION: aws/task-definition.json
+      CONTAINER_NAME: ms-vehiculos
+
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v5
+
+      - name: Configurar credenciales de AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+          allowed-account-ids: '068919736631'
+
+      - name: Verificar servicio ECS existente
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ESTADO=$(aws ecs describe-services \
+            --cluster "$ECS_CLUSTER" \
+            --services "$ECS_SERVICE" \
+            --query 'services[0].status' \
+            --output text)
+
+          if [ "$ESTADO" != "ACTIVE" ]; then
+            echo "ERROR: El servicio ECS no esta activo"
+            exit 1
+          fi
+
+          echo "Servicio ECS activo"
+
+      - name: Actualizar imagen en la definicion de tarea
+        id: task-definition
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: ${{ env.ECS_TASK_DEFINITION }}
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: docker.io/belruz/ms-vehiculos:${{ github.sha }}
+
+      - name: Desplegar nueva revision en Amazon ECS
+        id: deploy-ecs
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task-definition.outputs.task-definition }}
+          service: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+          wait-for-minutes: 20
+
+      - name: Verificar revision e imagen desplegada
+        shell: bash
+        env:
+          EXPECTED_TASK_DEFINITION: ${{ steps.deploy-ecs.outputs.task-definition-arn }}
+        run: |
+          set -euo pipefail
+
+          EXPECTED_IMAGE="docker.io/belruz/ms-vehiculos:${GITHUB_SHA}"
+
+          mkdir -p reportes-despliegue
+
+          aws ecs describe-services \
+            --cluster "$ECS_CLUSTER" \
+            --services "$ECS_SERVICE" \
+            --output json \
+            > reportes-despliegue/servicio-ecs.json
+
+          jq -e --arg revision "$EXPECTED_TASK_DEFINITION" '
+            (.services | length) == 1 and
+            (.services[0] |
+              .status == "ACTIVE" and
+              .taskDefinition == $revision and
+              .desiredCount == 1 and
+              .runningCount == 1 and
+              .pendingCount == 0 and
+              (.deployments | length) == 1 and
+              .deployments[0].rolloutState == "COMPLETED"
+            )
+          ' reportes-despliegue/servicio-ecs.json
+
+          TASKS=$(aws ecs list-tasks \
+            --cluster "$ECS_CLUSTER" \
+            --service-name "$ECS_SERVICE" \
+            --desired-status RUNNING \
+            --query 'taskArns[]' \
+            --output text)
+
+          aws ecs describe-tasks \
+            --cluster "$ECS_CLUSTER" \
+            --tasks $TASKS \
+            --output json \
+            > reportes-despliegue/tareas-ecs.json
+
+          jq -e \
+            --arg revision "$EXPECTED_TASK_DEFINITION" \
+            --arg image "$EXPECTED_IMAGE" '
+              (.tasks | length) == 1 and
+              (.tasks[0] |
+                .lastStatus == "RUNNING" and
+                .taskDefinitionArn == $revision and
+                any(.containers[];
+                  .name == "ms-vehiculos" and
+                  .image == $image and
+                  .lastStatus == "RUNNING"
+                )
+              )
+            ' reportes-despliegue/tareas-ecs.json
+
+          echo "DESPLIEGUE EN ECS EXITOSO"
+
+          {
+            echo "## Despliegue en Amazon ECS"
+            echo "- Estado: Success"
+            echo "- Cluster: $ECS_CLUSTER"
+            echo "- Servicio: $ECS_SERVICE"
+            echo "- Imagen: $EXPECTED_IMAGE"
+            echo "- Definicion: $EXPECTED_TASK_DEFINITION"
+            echo "- Tareas en ejecucion: 1"
+            echo "- Auto Scaling: No configurado"
+          } | tee -a "$GITHUB_STEP_SUMMARY" \
+            > reportes-despliegue/resumen.md
+
+      - name: Guardar reportes del despliegue
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: reportes-despliegue-ecs
+          path: reportes-despliegue/resumen.md
+          if-no-files-found: warn
