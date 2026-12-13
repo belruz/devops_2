@@ -1,0 +1,389 @@
+{
+  "start": "-PT1H",
+  "periodOverride": "inherit",
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ECS - Utilizacion de CPU y memoria",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "period": 60,
+        "stat": "Average",
+        "stacked": false,
+        "metrics": [
+          [
+            "ECS/ContainerInsights",
+            "TaskCpuUtilization",
+            "ClusterName",
+            "doy0101-vehiculos",
+            "ServiceName",
+            "ms-vehiculos-service",
+            {
+              "label": "CPU (%)"
+            }
+          ],
+          [
+            "ECS/ContainerInsights",
+            "TaskMemoryUtilization",
+            "ClusterName",
+            "doy0101-vehiculos",
+            "ServiceName",
+            "ms-vehiculos-service",
+            {
+              "label": "Memoria (%)"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "max": 100
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ECS - Estado y cantidad de tareas",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "period": 60,
+        "stat": "Average",
+        "stacked": false,
+        "metrics": [
+          [
+            "ECS/ContainerInsights",
+            "DesiredTaskCount",
+            "ClusterName",
+            "doy0101-vehiculos",
+            "ServiceName",
+            "ms-vehiculos-service",
+            {
+              "label": "Tareas deseadas"
+            }
+          ],
+          [
+            "ECS/ContainerInsights",
+            "RunningTaskCount",
+            "ClusterName",
+            "doy0101-vehiculos",
+            "ServiceName",
+            "ms-vehiculos-service",
+            {
+              "label": "Tareas en ejecucion"
+            }
+          ],
+          [
+            "ECS/ContainerInsights",
+            "PendingTaskCount",
+            "ClusterName",
+            "doy0101-vehiculos",
+            "ServiceName",
+            "ms-vehiculos-service",
+            {
+              "label": "Tareas pendientes"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB - Solicitudes y respuestas HTTP",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "period": 60,
+        "stat": "Sum",
+        "stacked": false,
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "RequestCount",
+            "LoadBalancer",
+            "app/alb-vehiculos/5380a1bda93a482f",
+            "TargetGroup",
+            "targetgroup/tg-vehiculos/5917343674501670",
+            {
+              "label": "Solicitudes totales"
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "HTTPCode_Target_2XX_Count",
+            "LoadBalancer",
+            "app/alb-vehiculos/5380a1bda93a482f",
+            "TargetGroup",
+            "targetgroup/tg-vehiculos/5917343674501670",
+            {
+              "label": "HTTP 2XX"
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "HTTPCode_Target_4XX_Count",
+            "LoadBalancer",
+            "app/alb-vehiculos/5380a1bda93a482f",
+            "TargetGroup",
+            "targetgroup/tg-vehiculos/5917343674501670",
+            {
+              "label": "HTTP 4XX"
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "HTTPCode_Target_5XX_Count",
+            "LoadBalancer",
+            "app/alb-vehiculos/5380a1bda93a482f",
+            "TargetGroup",
+            "targetgroup/tg-vehiculos/5917343674501670",
+            {
+              "label": "HTTP 5XX"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB - Latencia promedio y p99",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "period": 60,
+        "stacked": false,
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "TargetResponseTime",
+            "LoadBalancer",
+            "app/alb-vehiculos/5380a1bda93a482f",
+            "TargetGroup",
+            "targetgroup/tg-vehiculos/5917343674501670",
+            {
+              "stat": "Average",
+              "label": "Latencia promedio"
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "TargetResponseTime",
+            "LoadBalancer",
+            "app/alb-vehiculos/5380a1bda93a482f",
+            "TargetGroup",
+            "targetgroup/tg-vehiculos/5917343674501670",
+            {
+              "stat": "p99",
+              "label": "Latencia p99"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "label": "Segundos"
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB - Disponibilidad de destinos",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "period": 60,
+        "stacked": false,
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "HealthyHostCount",
+            "LoadBalancer",
+            "app/alb-vehiculos/5380a1bda93a482f",
+            "TargetGroup",
+            "targetgroup/tg-vehiculos/5917343674501670",
+            {
+              "stat": "Minimum",
+              "label": "Destinos saludables"
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "UnHealthyHostCount",
+            "LoadBalancer",
+            "app/alb-vehiculos/5380a1bda93a482f",
+            "TargetGroup",
+            "targetgroup/tg-vehiculos/5917343674501670",
+            {
+              "stat": "Maximum",
+              "label": "Destinos no saludables"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "RDS - Utilizacion de CPU",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "period": 60,
+        "stat": "Average",
+        "stacked": false,
+        "metrics": [
+          [
+            "AWS/RDS",
+            "CPUUtilization",
+            "DBInstanceIdentifier",
+            "vehiculos-db",
+            {
+              "label": "CPU MySQL (%)"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "max": 100
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 18,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "RDS - Conexiones a MySQL",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "period": 60,
+        "stat": "Average",
+        "stacked": false,
+        "metrics": [
+          [
+            "AWS/RDS",
+            "DatabaseConnections",
+            "DBInstanceIdentifier",
+            "vehiculos-db",
+            {
+              "label": "Conexiones activas"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 18,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "RDS - Memoria y almacenamiento disponibles",
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "period": 60,
+        "stat": "Minimum",
+        "stacked": false,
+        "metrics": [
+          [
+            "AWS/RDS",
+            "FreeableMemory",
+            "DBInstanceIdentifier",
+            "vehiculos-db",
+            {
+              "label": "Memoria disponible",
+              "yAxis": "left"
+            }
+          ],
+          [
+            "AWS/RDS",
+            "FreeStorageSpace",
+            "DBInstanceIdentifier",
+            "vehiculos-db",
+            {
+              "label": "Almacenamiento disponible",
+              "yAxis": "right"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "label": "Memoria (Bytes)"
+          },
+          "right": {
+            "min": 0,
+            "label": "Almacenamiento (Bytes)"
+          }
+        }
+      }
+    },
+    {
+      "type": "alarm",
+      "x": 0,
+      "y": 24,
+      "width": 24,
+      "height": 4,
+      "properties": {
+        "title": "Estado de alarmas del microservicio",
+        "alarms": [
+          "arn:aws:cloudwatch:us-east-1:068919736631:alarm:vehiculos-ecs-cpu-alta",
+          "arn:aws:cloudwatch:us-east-1:068919736631:alarm:vehiculos-alb-sin-destinos-saludables",
+          "arn:aws:cloudwatch:us-east-1:068919736631:alarm:vehiculos-alb-errores-5xx"
+        ],
+        "sortBy": "stateUpdatedTimestamp"
+      }
+    }
+  ]
+}

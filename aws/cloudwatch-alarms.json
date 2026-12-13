@@ -1,0 +1,83 @@
+[
+  {
+    "AlarmName": "vehiculos-alb-errores-5xx",
+    "AlarmDescription": "El microservicio genera 5 o mas errores HTTP 5XX en 5 minutos",
+    "ActionsEnabled": true,
+    "OKActions": [],
+    "AlarmActions": [],
+    "InsufficientDataActions": [],
+    "MetricName": "HTTPCode_Target_5XX_Count",
+    "Namespace": "AWS/ApplicationELB",
+    "Statistic": "Sum",
+    "Dimensions": [
+      {
+        "Name": "LoadBalancer",
+        "Value": "app/alb-vehiculos/5380a1bda93a482f"
+      },
+      {
+        "Name": "TargetGroup",
+        "Value": "targetgroup/tg-vehiculos/5917343674501670"
+      }
+    ],
+    "Period": 300,
+    "EvaluationPeriods": 1,
+    "DatapointsToAlarm": 1,
+    "Threshold": 5.0,
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "TreatMissingData": "notBreaching"
+  },
+  {
+    "AlarmName": "vehiculos-alb-sin-destinos-saludables",
+    "AlarmDescription": "El balanceador no tiene destinos saludables durante 2 minutos",
+    "ActionsEnabled": true,
+    "OKActions": [],
+    "AlarmActions": [],
+    "InsufficientDataActions": [],
+    "MetricName": "HealthyHostCount",
+    "Namespace": "AWS/ApplicationELB",
+    "Statistic": "Maximum",
+    "Dimensions": [
+      {
+        "Name": "LoadBalancer",
+        "Value": "app/alb-vehiculos/5380a1bda93a482f"
+      },
+      {
+        "Name": "TargetGroup",
+        "Value": "targetgroup/tg-vehiculos/5917343674501670"
+      }
+    ],
+    "Period": 60,
+    "EvaluationPeriods": 2,
+    "DatapointsToAlarm": 2,
+    "Threshold": 1.0,
+    "ComparisonOperator": "LessThanThreshold",
+    "TreatMissingData": "breaching"
+  },
+  {
+    "AlarmName": "vehiculos-ecs-cpu-alta",
+    "AlarmDescription": "CPU del servicio ECS superior al 80% durante 3 minutos consecutivos",
+    "ActionsEnabled": true,
+    "OKActions": [],
+    "AlarmActions": [],
+    "InsufficientDataActions": [],
+    "MetricName": "TaskCpuUtilization",
+    "Namespace": "ECS/ContainerInsights",
+    "Statistic": "Average",
+    "Dimensions": [
+      {
+        "Name": "ClusterName",
+        "Value": "doy0101-vehiculos"
+      },
+      {
+        "Name": "ServiceName",
+        "Value": "ms-vehiculos-service"
+      }
+    ],
+    "Period": 60,
+    "EvaluationPeriods": 3,
+    "DatapointsToAlarm": 3,
+    "Threshold": 80.0,
+    "ComparisonOperator": "GreaterThanThreshold",
+    "TreatMissingData": "missing"
+  }
+]
