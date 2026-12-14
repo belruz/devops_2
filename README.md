@@ -1021,7 +1021,7 @@ Este workflow se mantiene como registro del trabajo anterior y se ejecuta única
 - Rollback automático.
 - Monitorización de recursos y disponibilidad mediante CloudWatch.
 
-## 32. Repositorios y enlaces de referencia
+## 26. Repositorios y enlaces de referencia
 
 | Recurso | Enlace |
 |---|---|
